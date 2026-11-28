@@ -205,6 +205,12 @@ func main() {
 	r.Register("home", "owner: who is on the LAN right now", commands.Home(), "who")
 	r.Register("devices", "owner: list every known LAN device", commands.DevicesList())
 	r.Register("label", "owner: name a device by MAC — !label <mac> <name> [owner]", commands.LabelDevice())
+	// Signals (startup discovery) — thin skill, HTTP-only; service is signalhunter.
+	r.Register("signals", "owner: latest scored signals", commands.Signals(), "sig")
+	r.Register("signal", "owner: show one signal — !signal <id>", commands.SignalDetail())
+	r.Register("bookmark", "owner: bookmark a signal — !bookmark <id>", commands.SignalBookmark())
+	r.Register("dismiss", "owner: dismiss a signal — !dismiss <id>", commands.SignalDismiss())
+	r.Register("opp", "owner: promote signal to opportunity — !opp <id>", commands.SignalPromote())
 	// CCTV — HTTP snapshot from IP Webcam on the wall phone, served back as image.
 	// Passes intercomBr so wake/sleep commands can share the MQTT broker.
 	r.Register("cctv", "owner: snapshot from the wall-phone camera", commands.CCTV(intercomBr), "cam", "snap")
@@ -274,6 +280,10 @@ func main() {
 	// Presence alerter forwards arrival/departure/new-device events from the
 	// wifi-presence service to the first owner. No-op unless PRESENCE_ALERTS=on.
 	commands.StartPresenceAlerter(ctx, cli, cfg, log)
+	// Signal alerter subscribes to signalhunter/hot and signalhunter/digest on
+	// the shared Mosquitto broker; forwards to the first owner. No-op unless
+	// SIGNAL_ALERTS=on.
+	commands.StartSignalAlerter(ctx, cli, cfg, log)
 	// Household Pinger — subscribes to HOUSEHOLD_PING_TOPIC and DMs the first
 	// owner on any message. Wakes the camera in background, grabs a snapshot, and
 	// sends the photo with caption "Someone at home is calling you."
