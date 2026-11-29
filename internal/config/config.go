@@ -54,6 +54,11 @@ type Config struct {
 	IntercomTLSCert      string // PEM cert file; enables HTTPS on the intercom server when set with TLSKey
 	IntercomTLSKey       string // PEM key file
 
+	// AdGuard Home REST — wires `!block`, `!unblock`, `!blocked` commands.
+	AdGuardURL      string
+	AdGuardUser     string
+	AdGuardPassword string
+
 	// CCTV: HTTP snapshot URL (e.g. IP Webcam). /cctv fetches it and posts
 	// the JPEG as an image message back to the chat. When CCTVControlTopic
 	// is set, wabot asks the wall phone (via MQTT) to START IP Webcam just
@@ -141,6 +146,10 @@ func Load() (*Config, error) {
 		IntercomCacheDir:     getenv("INTERCOM_CACHE_DIR", "/tmp/wabot-intercom"),
 		IntercomTLSCert:      os.Getenv("INTERCOM_TLS_CERT"),
 		IntercomTLSKey:       os.Getenv("INTERCOM_TLS_KEY"),
+
+		AdGuardURL:      getenv("ADGUARD_URL", "http://127.0.0.1"),
+		AdGuardUser:     os.Getenv("ADGUARD_USER"),
+		AdGuardPassword: os.Getenv("ADGUARD_PASSWORD"),
 
 		CCTVURL:          strings.TrimSpace(os.Getenv("CCTV_URL")),
 		CCTVUser:         os.Getenv("CCTV_USER"),

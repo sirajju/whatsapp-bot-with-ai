@@ -17,6 +17,7 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/sirajju/whatsapp-bot-with-ai/internal/adguard"
 	"github.com/sirajju/whatsapp-bot-with-ai/internal/ai"
 	"github.com/sirajju/whatsapp-bot-with-ai/internal/aitools"
 	"github.com/sirajju/whatsapp-bot-with-ai/internal/auth"
@@ -182,8 +183,24 @@ func main() {
 	// Admin
 	r.Register("broadcast", "owner: send to every joined group", commands.Broadcast())
 	r.Register("send", "owner: !send <phone> <text> — DM someone from the bot", commands.Send())
+	// AdGuard LAN-client toggle. nil Client is fine — commands print a
+	// friendly "not configured" message when it is.
+	var adguardCli *adguard.Client
+	if cfg.AdGuardUser != "" && cfg.AdGuardPassword != "" {
+		if c, err := adguard.New(adguard.Config{
+			URL: cfg.AdGuardURL, User: cfg.AdGuardUser, Password: cfg.AdGuardPassword,
+		}); err != nil {
+			log.Warn().Err(err).Msg("adguard client disabled (bad config)")
+		} else {
+			adguardCli = c
+			log.Info().Str("url", cfg.AdGuardURL).Msg("adguard REST configured")
+		}
+	}
 	r.Register("block", "owner: block a user from the bot", commands.Block())
 	r.Register("unblock", "owner: unblock a user", commands.Unblock())
+	r.Register("netblock", "owner: cut off a LAN client via AdGuard (DNS NXDOMAIN'd)", commands.NetBlock(adguardCli))
+	r.Register("netunblock", "owner: restore a LAN client", commands.NetUnblock(adguardCli))
+	r.Register("netblocks", "owner: list currently-blocked LAN clients", commands.NetBlocks(adguardCli))
 	r.Register("restart", "owner: exit (expects supervisor to respawn)", commands.Restart())
 	// Voice
 	r.Register("tts", "text → voice note", commands.TTS())
